@@ -1,5 +1,6 @@
 import './App.css'
 import Navbar from "./components/Navbar.jsx";
+import AdSidebar from "./components/AdSidebar.jsx";
 import {useState, useEffect} from "react";
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from "./pages/Home.jsx";
@@ -37,15 +38,20 @@ function App() {
 
   return (
     <Router>
-      <div className={darkMode ? 'dark' : ''}>
+      <div className={`min-h-screen flex flex-col ${darkMode ? 'dark' : ''}`}>
         <Navbar darkMode={darkMode} setDarkMode={setDarkMode}/>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/rooms" element={<RoomList />} />
-          <Route path="/room/:roomId" element={<PublicRoom />} />
-          <Route path="/history" element={<GameHistory />} />
-          <Route path="/replay/:gameId" element={<Replay />} />
-        </Routes>
+        <div className="flex flex-1 min-w-0">
+          <AdSidebar />
+          <main className="flex-1 min-w-0">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/rooms" element={<RoomList />} />
+              <Route path="/room/:roomId" element={<PublicRoom />} />
+              <Route path="/history" element={<GameHistory />} />
+              <Route path="/replay/:gameId" element={<Replay />} />
+            </Routes>
+          </main>
+        </div>
       </div>
     </Router>
   )
