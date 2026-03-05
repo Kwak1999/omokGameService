@@ -36,5 +36,8 @@ server/data/*.db-journal
 server/data/*.db-wal
 server/data/*.db-shm
 
-# study.md
+# 개인 문서 (GitHub 미업로드)
+STUDY.md
 PORTFOLIO.md
+ARCHITECTURE.md
+docs/
