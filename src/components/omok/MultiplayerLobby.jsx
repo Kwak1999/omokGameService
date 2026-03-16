@@ -22,20 +22,14 @@ const MultiplayerLobby = ({ onClose }) => {
   const [showJoinRoom, setShowJoinRoom] = useState(false);
 
   useEffect(() => {
-    // 컴포넌트 마운트 시 서버 연결
     if (!isConnected) {
       connect(serverUrl);
     }
-
-    return () => {
-      // 컴포넌트 언마운트 시 정리 (필요시)
-    };
   }, []);
 
   const handleCreateRoom = () => {
     createRoom((data) => {
       setShowCreateRoom(true);
-      // 개발 모드에서만 로그 출력
       if (import.meta.env.DEV) {
         console.log('방 생성됨');
       }
@@ -49,7 +43,6 @@ const MultiplayerLobby = ({ onClose }) => {
     }
     joinRoom(inputRoomId.trim(), (data) => {
       setShowJoinRoom(true);
-      // 개발 모드에서만 로그 출력
       if (import.meta.env.DEV) {
         console.log('방 참가됨');
       }
@@ -62,83 +55,70 @@ const MultiplayerLobby = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-neutral-800 rounded-lg p-4 sm:p-6 max-w-md w-full shadow-xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+      <div className="card p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto animate-slide-up">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-neutral-700 dark:text-gray-300">
+          <h2 className="text-lg sm:text-xl font-bold text-neutral-800 dark:text-gray-100">
             멀티플레이어
           </h2>
           <button
             onClick={handleDisconnect}
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-xl sm:text-2xl"
+            className="text-neutral-400 hover:text-neutral-600 dark:hover:text-gray-200 border-none bg-transparent p-1 transition"
           >
             ✕
           </button>
         </div>
 
-        {/* 연결 상태 */}
-        <div className="mb-4">
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-3 h-3 rounded-full ${
-                isConnected ? 'bg-green-500' : 'bg-red-500'
-              }`}
-            />
-            <span className="text-sm text-neutral-600 dark:text-gray-400">
-              {isConnected ? '서버 연결됨' : '서버 연결 안 됨'}
-            </span>
-          </div>
+        <div className="flex items-center gap-2 mb-4">
+          <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500' : 'bg-red-500'}`} />
+          <span className="text-xs text-neutral-500 dark:text-gray-400">
+            {isConnected ? '서버 연결됨' : '서버 연결 안 됨'}
+          </span>
         </div>
 
-        {/* 방이 생성/참가된 경우 */}
         {roomId ? (
           <div className="space-y-4">
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-              <p className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2">
-                방 ID (다른 플레이어에게 공유하세요)
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl ring-1 ring-blue-100 dark:ring-blue-900">
+              <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-2">
+                방 ID (상대에게 공유)
               </p>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={roomId}
                   readOnly
-                  className="flex-1 px-3 py-2 bg-white dark:bg-neutral-700 border border-blue-300 dark:border-blue-600 rounded text-sm font-mono"
+                  className="flex-1 px-3 py-2 bg-white dark:bg-neutral-700 border border-blue-200 dark:border-blue-700 rounded-lg text-xs font-mono text-neutral-800 dark:text-gray-200"
                 />
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(roomId);
                     alert('방 ID가 복사되었습니다!');
                   }}
-                  className="px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
+                  className="btn-primary text-xs px-3 py-2"
                 >
                   복사
                 </button>
               </div>
             </div>
 
-            <div className="bg-gray-50 dark:bg-neutral-700/50 p-4 rounded-lg">
-              <p className="text-sm font-semibold mb-2 text-neutral-700 dark:text-gray-300">
+            <div className="bg-neutral-50 dark:bg-neutral-700/50 p-4 rounded-xl">
+              <p className="text-xs font-medium mb-2 text-neutral-600 dark:text-gray-400">
                 플레이어
               </p>
               <div className="space-y-2">
                 {players.map((player, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-2 text-sm"
-                  >
-                    <span
-                      className={`w-4 h-4 rounded-full ${
-                        player.player === 'black' ? 'bg-black' : 'bg-white border-2 border-gray-400'
-                      }`}
-                    />
-                    <span className="text-neutral-600 dark:text-gray-400">
+                  <div key={index} className="flex items-center gap-2 text-sm">
+                    <span className={`w-4 h-4 rounded-full ${
+                      player.player === 'black' ? 'bg-black' : 'bg-white ring-1 ring-neutral-300'
+                    }`} />
+                    <span className="text-neutral-600 dark:text-gray-400 text-xs">
                       {player.player === 'black' ? '흑돌' : '백돌'}
                       {player.socketId === socketService?.getSocket()?.id && ' (나)'}
                     </span>
                   </div>
                 ))}
                 {players.length < 2 && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                  <p className="text-xs text-neutral-400 italic">
                     상대방을 기다리는 중...
                   </p>
                 )}
@@ -146,37 +126,25 @@ const MultiplayerLobby = ({ onClose }) => {
             </div>
 
             {players.length === 2 && (
-              <button
-                onClick={onClose}
-                className="w-full px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition font-semibold"
-              >
+              <button onClick={onClose} className="btn-success w-full">
                 게임 시작
               </button>
             )}
           </div>
         ) : (
-          /* 방 생성/참가 선택 */
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={handleCreateRoom}
                 disabled={!isConnected}
-                className={`px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base rounded-md font-semibold transition ${
-                  isConnected
-                    ? 'bg-blue-500 text-white hover:bg-blue-600'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                }`}
+                className={`text-sm py-3 ${isConnected ? 'btn-primary' : 'btn bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500 cursor-not-allowed'}`}
               >
                 방 만들기
               </button>
               <button
                 onClick={() => setShowJoinRoom(true)}
                 disabled={!isConnected}
-                className={`px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base rounded-md font-semibold transition ${
-                  isConnected
-                    ? 'bg-green-500 text-white hover:bg-green-600'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                }`}
+                className={`text-sm py-3 ${isConnected ? 'btn-success' : 'btn bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500 cursor-not-allowed'}`}
               >
                 방 참가
               </button>
@@ -189,21 +157,15 @@ const MultiplayerLobby = ({ onClose }) => {
                   placeholder="방 ID를 입력하세요"
                   value={inputRoomId}
                   onChange={(e) => setInputRoomId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-neutral-600 rounded-md dark:bg-neutral-700 dark:text-white"
+                  className="w-full px-3 py-2.5 text-sm border border-neutral-200 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 text-neutral-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 />
                 <div className="flex gap-2">
-                  <button
-                    onClick={handleJoinRoom}
-                    className="flex-1 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                  >
+                  <button onClick={handleJoinRoom} className="btn-success flex-1 text-sm">
                     참가
                   </button>
                   <button
-                    onClick={() => {
-                      setShowJoinRoom(false);
-                      setInputRoomId('');
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+                    onClick={() => { setShowJoinRoom(false); setInputRoomId(''); }}
+                    className="btn-secondary text-sm"
                   >
                     취소
                   </button>

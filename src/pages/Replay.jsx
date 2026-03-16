@@ -13,10 +13,9 @@ const Replay = () => {
     Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(PLAYER.EMPTY))
   );
   const [loading, setLoading] = useState(true);
-    const [boardPadding, setBoardPadding] = React.useState(12);
+  const [boardPadding, setBoardPadding] = React.useState(12);
 
-
-    useEffect(() => {
+  useEffect(() => {
     const loadGame = async () => {
       const guestId = getGuestId();
       if (!guestId) {
@@ -45,7 +44,6 @@ const Replay = () => {
     loadGame();
   }, [gameId, navigate]);
 
-  // 현재 이동 인덱스에 따라 보드 업데이트
   useEffect(() => {
     if (!game || !game.moves) return;
 
@@ -53,7 +51,6 @@ const Replay = () => {
       Array(BOARD_SIZE).fill(PLAYER.EMPTY)
     );
 
-    // 현재 이동 인덱스까지의 착수를 보드에 반영
     for (let i = 0; i < currentMoveIndex && i < game.moves.length; i++) {
       const move = game.moves[i];
       newBoard[move.row][move.col] = move.player;
@@ -63,28 +60,19 @@ const Replay = () => {
   }, [currentMoveIndex, game]);
 
   const handlePrevious = () => {
-    if (currentMoveIndex > 0) {
-      setCurrentMoveIndex(currentMoveIndex - 1);
-    }
+    if (currentMoveIndex > 0) setCurrentMoveIndex(currentMoveIndex - 1);
   };
 
   const handleNext = () => {
-    if (game && currentMoveIndex < game.moves.length) {
-      setCurrentMoveIndex(currentMoveIndex + 1);
-    }
+    if (game && currentMoveIndex < game.moves.length) setCurrentMoveIndex(currentMoveIndex + 1);
   };
 
-  const handleGoToStart = () => {
-    setCurrentMoveIndex(0);
-  };
+  const handleGoToStart = () => setCurrentMoveIndex(0);
 
   const handleGoToEnd = () => {
-    if (game) {
-      setCurrentMoveIndex(game.moves.length);
-    }
+    if (game) setCurrentMoveIndex(game.moves.length);
   };
 
-  // 모바일에서 보드 크기 계산
   const [boardScale, setBoardScale] = React.useState(1);
   const [isMobile, setIsMobile] = React.useState(false);
   
@@ -92,32 +80,28 @@ const Replay = () => {
     const calculateScale = () => {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      const isMobileView = viewportWidth < 640; // sm 브레이크포인트
+      const isMobileView = viewportWidth < 640;
       setIsMobile(isMobileView);
       setBoardPadding(isMobileView ? 8 : 12);
       
-      // PC에서는 스케일을 적용하지 않음
       if (!isMobileView) {
         setBoardScale(1);
         return;
       }
       
-      // 모바일에서만 스케일 계산
-      // 매우 작은 화면(150px~640px)에서도 보드가 제대로 보이도록 조정
-      const horizontalPadding = Math.max(viewportWidth * 0.05, 8); // 최소 8px, 화면의 5%
-      const verticalPadding = Math.max(viewportHeight * 0.35, 250); // 최소 250px, 화면의 35%
+      const horizontalPadding = Math.max(viewportWidth * 0.05, 8);
+      const verticalPadding = Math.max(viewportHeight * 0.35, 250);
       
-      const availableWidth = Math.max(viewportWidth - horizontalPadding * 2, 120); // 최소 120px 보장
-      const availableHeight = Math.max(viewportHeight - verticalPadding, 300); // 최소 300px 보장
+      const availableWidth = Math.max(viewportWidth - horizontalPadding * 2, 120);
+      const availableHeight = Math.max(viewportHeight - verticalPadding, 300);
       
       const boardWithPadding = BOARD_LENGTH + 24;
       
       const scaleByWidth = availableWidth / boardWithPadding;
       const scaleByHeight = availableHeight / boardWithPadding;
       
-      // 더 작은 스케일을 선택하되, 최소 0.35 (35%)로 제한하여 보드가 너무 작아지지 않도록
       const scale = Math.min(scaleByWidth, scaleByHeight, 1);
-      setBoardScale(Math.max(scale, 0.35)); // 최소 35% 스케일
+      setBoardScale(Math.max(scale, 0.35));
     };
     
     calculateScale();
@@ -131,219 +115,134 @@ const Replay = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 dark:bg-neutral-700 pt-16 sm:pt-20 flex items-center justify-center">
-        <div className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400">로딩 중...</div>
+      <div className="min-h-screen bg-slate-50 dark:bg-neutral-900 pt-20 sm:pt-24 flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-neutral-300 border-t-blue-500 rounded-full animate-spin"></div>
       </div>
     );
   }
 
-  if (!game) {
-    return null;
-  }
+  if (!game) return null;
 
   const currentMove = game.moves[currentMoveIndex - 1] || null;
   const isAtStart = currentMoveIndex === 0;
   const isAtEnd = currentMoveIndex === game.moves.length;
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-neutral-700">
-      <div className="max-w-6xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-neutral-900 dark:to-neutral-800 pt-20 sm:pt-24">
+      <div className="max-w-6xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 animate-fade-in">
         {/* 헤더 */}
-        <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-3 sm:p-4 mb-4 sm:mb-6">
+        <div className="card p-3 sm:p-4 mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
             <div className="flex-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-neutral-700 dark:text-gray-300 mb-1 sm:mb-2">
+              <h1 className="text-lg sm:text-xl font-bold text-neutral-800 dark:text-gray-100 mb-1">
                 경기 복기
               </h1>
-              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex flex-wrap gap-1 sm:gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-gray-400">
                 <span>{formatGameDate(game.timestamp)}</span>
-                <span>|</span>
+                <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600"></span>
                 <span>총 {game.moves.length}수</span>
                 {game.winner && (
                   <>
-                    <span>|</span>
-                    <span>승자: {game.winner === 'black' ? '⚫ 흑돌' : '⚪ 백돌'}</span>
+                    <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600"></span>
+                    <span className="font-medium">{game.winner === 'black' ? '⚫ 흑 승' : '⚪ 백 승'}</span>
                   </>
                 )}
               </div>
             </div>
-            <button
-              onClick={() => navigate('/history')}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base bg-gray-500 text-white rounded-md hover:bg-gray-600 transition w-full sm:w-auto flex-shrink-0"
-            >
+            <button onClick={() => navigate('/history')} className="btn-secondary text-xs w-full sm:w-auto">
               목록으로
             </button>
           </div>
         </div>
 
-        {/* 게임 보드 */}
-        <div className="flex flex-col items-center gap-3 sm:gap-4 md:gap-6">
-          {/* 현재 상태 표시 */}
-          <div className="text-center px-2">
-            <div className="text-base sm:text-lg md:text-xl font-semibold text-neutral-700 dark:text-gray-300 mb-1 sm:mb-2">
+        {/* 보드 */}
+        <div className="flex flex-col items-center gap-4 sm:gap-6">
+          <div className="text-center">
+            <div className="text-sm sm:text-base font-semibold text-neutral-700 dark:text-gray-300 mb-1">
               {isAtStart ? '시작 전' : `제 ${currentMoveIndex}수`}
-              {currentMove && ` - ${currentMove.player === 'black' ? '⚫ 흑돌' : '⚪ 백돌'}`}
+              {currentMove && ` — ${currentMove.player === 'black' ? '⚫ 흑돌' : '⚪ 백돌'}`}
             </div>
             {isAtEnd && game.winner && (
-              <div className="text-lg sm:text-xl md:text-2xl font-bold text-green-600 dark:text-green-400">
-                🎉 {game.winner === 'black' ? '⚫ 흑돌' : '⚪ 백돌'} 승리! 🎉
+              <div className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                {game.winner === 'black' ? '⚫ 흑돌' : '⚪ 백돌'} 승리
               </div>
             )}
           </div>
 
-            {/* 보드 목재 배경 + 테두리 */}
-            {(() => {
-                const borderPx = isMobile ? 2 : 4;           // ✅ window.innerWidth 사용 X
-                const scale = isMobile ? Math.min(boardScale, 1) : 1;
+          {(() => {
+            const borderPx = isMobile ? 2 : 4;
+            const scale = isMobile ? Math.min(boardScale, 1) : 1;
+            const outerSize = BOARD_LENGTH + boardPadding * 2 + borderPx * 2;
 
-                // ✅ padding + border 포함한 바깥 크기
-                const outerSize = BOARD_LENGTH + boardPadding * 2 + borderPx * 2;
+            return (
+              <div className="flex-shrink-0" style={{ width: outerSize, height: outerSize }}>
+                <div
+                  className="rounded-xl shadow-lg inline-block relative z-0"
+                  style={{
+                    borderStyle: "solid",
+                    borderWidth: borderPx,
+                    borderColor: '#b45309',
+                    padding: boardPadding,
+                    width: outerSize,
+                    height: outerSize,
+                    transform: `scale(${scale})`,
+                    transformOrigin: "top center",
+                    background: 'linear-gradient(145deg, #f5deb3, #deb887)',
+                  }}
+                >
+                  <div className="relative" style={{ width: BOARD_LENGTH, height: BOARD_LENGTH }}>
+                    {Array.from({ length: BOARD_SIZE }).map((_, i) => {
+                      const pos = (i / (BOARD_SIZE - 1)) * 100;
+                      return (
+                        <div key={`v-${i}`} className="absolute" style={{ left: `${pos}%`, top: 0, width: 1, height: "100%", transform: "translateX(-0.5px)", backgroundColor: '#92400e' }} />
+                      );
+                    })}
+                    {Array.from({ length: BOARD_SIZE }).map((_, i) => {
+                      const pos = (i / (BOARD_SIZE - 1)) * 100;
+                      return (
+                        <div key={`h-${i}`} className="absolute" style={{ left: 0, top: `${pos}%`, width: "100%", height: 1, transform: "translateY(-0.5px)", backgroundColor: '#92400e' }} />
+                      );
+                    })}
+                    {STAR_POSITIONS.map(({ row, col }, idx) => {
+                      const x = (col / (BOARD_SIZE - 1)) * 100;
+                      const y = (row / (BOARD_SIZE - 1)) * 100;
+                      return (
+                        <span key={idx} className="absolute rounded-full" style={{ width: 8, height: 8, left: `${x}%`, top: `${y}%`, transform: "translate(-50%, -50%)", pointerEvents: "none", backgroundColor: '#92400e' }} />
+                      );
+                    })}
+                    {Array.from({ length: BOARD_SIZE }).map((_, row) =>
+                      Array.from({ length: BOARD_SIZE }).map((_, col) => (
+                        <ReplayCell
+                          key={`cell-${row}-${col}`}
+                          row={row}
+                          col={col}
+                          value={replayBoard[row][col]}
+                          moveNumber={game.moves.findIndex(m => m.row === row && m.col === col) + 1}
+                          isCurrentMove={currentMoveIndex > 0 && game.moves[currentMoveIndex - 1]?.row === row && game.moves[currentMoveIndex - 1]?.col === col}
+                        />
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
-                return (
-                    // ✅ [레이아웃 박스] : 여기서는 절대 outerSize를 늘리지 않음 (클리핑 방지)
-                    <div
-                        className="flex-shrink-0"
-                        style={{
-                            width: outerSize,
-                            height: outerSize,
-                        }}
-                    >
-                        {/* ✅ [시각 박스] : 여기만 scale */}
-                        <div
-                            className="rounded-md shadow-lg bg-amber-200 border-amber-700 inline-block relative z-0"
-                            style={{
-                                borderStyle: "solid",
-                                borderWidth: borderPx,
-                                padding: boardPadding,
-                                width: outerSize,
-                                height: outerSize,
-                                transform: `scale(${scale})`,
-                                transformOrigin: "top center",
-                            }}
-                        >
-                            {/* 실제 보드 크기 */}
-                            <div className="relative" style={{ width: BOARD_LENGTH, height: BOARD_LENGTH }}>
-                                {/* 세로줄 (퍼센트 기반) */}
-                                {Array.from({ length: BOARD_SIZE }).map((_, i) => {
-                                    const pos = (i / (BOARD_SIZE - 1)) * 100;
-                                    return (
-                                        <div
-                                            key={`v-${i}`}
-                                            className="absolute bg-amber-800"
-                                            style={{
-                                                left: `${pos}%`,
-                                                top: 0,
-                                                width: 1,
-                                                height: "100%",
-                                                transform: "translateX(-0.5px)",
-                                            }}
-                                        />
-                                    );
-                                })}
-
-                                {/* 가로줄 (퍼센트 기반) */}
-                                {Array.from({ length: BOARD_SIZE }).map((_, i) => {
-                                    const pos = (i / (BOARD_SIZE - 1)) * 100;
-                                    return (
-                                        <div
-                                            key={`h-${i}`}
-                                            className="absolute bg-amber-800"
-                                            style={{
-                                                left: 0,
-                                                top: `${pos}%`,
-                                                width: "100%",
-                                                height: 1,
-                                                transform: "translateY(-0.5px)",
-                                            }}
-                                        />
-                                    );
-                                })}
-
-                                {/* 성혈 (퍼센트 기반) */}
-                                {STAR_POSITIONS.map(({ row, col }, idx) => {
-                                    const x = (col / (BOARD_SIZE - 1)) * 100;
-                                    const y = (row / (BOARD_SIZE - 1)) * 100;
-                                    return (
-                                        <span
-                                            key={idx}
-                                            className="absolute rounded-full bg-amber-800"
-                                            style={{
-                                                width: 8,
-                                                height: 8,
-                                                left: `${x}%`,
-                                                top: `${y}%`,
-                                                transform: "translate(-50%, -50%)",
-                                                pointerEvents: "none",
-                                            }}
-                                        />
-                                    );
-                                })}
-
-                                {/* ✅ 복기용 셀들: ReplayCell 사용 */}
-                                {Array.from({ length: BOARD_SIZE }).map((_, row) =>
-                                    Array.from({ length: BOARD_SIZE }).map((_, col) => (
-                                        <ReplayCell
-                                            key={`cell-${row}-${col}`}
-                                            row={row}
-                                            col={col}
-                                            value={replayBoard[row][col]}
-                                            moveNumber={game.moves.findIndex(m => m.row === row && m.col === col) + 1}
-                                        />
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                );
-            })()}
-
-            {/* 복기 컨트롤 버튼 */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 md:gap-4 w-full px-2 mt-4">
-            <button
-              onClick={handleGoToStart}
-              disabled={isAtStart}
-              className={`px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-md font-semibold transition ${
-                isAtStart
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gray-500 text-white hover:bg-gray-600'
-              }`}
-            >
+          {/* 컨트롤 */}
+          <div className="flex items-center justify-center gap-2 sm:gap-3 w-full px-2 mt-2">
+            <button onClick={handleGoToStart} disabled={isAtStart} className={`btn text-xs px-3 py-2 ${isAtStart ? 'bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500' : 'btn-secondary'}`}>
               처음
             </button>
-            <button
-              onClick={handlePrevious}
-              disabled={isAtStart}
-              className={`px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-md font-semibold transition text-lg sm:text-xl md:text-2xl ${
-                isAtStart
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
-              }`}
-            >
-              &lt;
+            <button onClick={handlePrevious} disabled={isAtStart} className={`btn text-lg px-4 py-1.5 ${isAtStart ? 'bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500' : 'btn-primary'}`}>
+              ‹
             </button>
-            <div className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-100 dark:bg-neutral-700 rounded-md font-semibold text-xs sm:text-sm md:text-base text-neutral-700 dark:text-gray-300 min-w-[60px] sm:min-w-[80px] md:min-w-[100px] text-center">
+            <div className="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-xs sm:text-sm font-mono font-medium text-neutral-700 dark:text-gray-300 min-w-[80px] text-center">
               {currentMoveIndex} / {game.moves.length}
             </div>
-            <button
-              onClick={handleNext}
-              disabled={isAtEnd}
-              className={`px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 rounded-md font-semibold transition text-lg sm:text-xl md:text-2xl ${
-                isAtEnd
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
-              }`}
-            >
-              &gt;
+            <button onClick={handleNext} disabled={isAtEnd} className={`btn text-lg px-4 py-1.5 ${isAtEnd ? 'bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500' : 'btn-primary'}`}>
+              ›
             </button>
-            <button
-              onClick={handleGoToEnd}
-              disabled={isAtEnd}
-              className={`px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base rounded-md font-semibold transition ${
-                isAtEnd
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gray-500 text-white hover:bg-gray-600'
-              }`}
-            >
+            <button onClick={handleGoToEnd} disabled={isAtEnd} className={`btn text-xs px-3 py-2 ${isAtEnd ? 'bg-neutral-200 text-neutral-400 dark:bg-neutral-700 dark:text-neutral-500' : 'btn-secondary'}`}>
               끝
             </button>
           </div>
@@ -353,50 +252,34 @@ const Replay = () => {
   );
 };
 
-// 복기용 셀 컴포넌트 (클릭 불가)
-const ReplayCell = ({ row, col, value, moveNumber }) => {
-  const cellValue = value;
-  const isEmpty = cellValue === null;
+const ReplayCell = ({ row, col, value, moveNumber, isCurrentMove }) => {
+  const isEmpty = value === null;
 
   return (
     <>
       <div
         className="absolute z-10 rounded-full"
-        style={{
-          left: col * CELL_GAP - 10,
-          top: row * CELL_GAP - 10,
-          width: 20,
-          height: 20,
-        }}
+        style={{ left: col * CELL_GAP - 10, top: row * CELL_GAP - 10, width: 20, height: 20 }}
       />
       {!isEmpty && (
         <>
           <div
-            className={`absolute z-20 rounded-full border-2 ${
-              cellValue === 'black'
-                ? 'bg-black border-gray-800'
-                : 'bg-white border-gray-300'
-            }`}
+            className={`absolute z-20 rounded-full ${isCurrentMove ? 'ring-2 ring-blue-400 ring-offset-1' : ''}`}
             style={{
               left: col * CELL_GAP - 12,
               top: row * CELL_GAP - 12,
               width: 24,
               height: 24,
+              background: value === 'black'
+                ? 'radial-gradient(circle at 35% 35%, #555, #000)'
+                : 'radial-gradient(circle at 35% 35%, #fff, #d1d5db)',
+              boxShadow: '1px 2px 4px rgba(0,0,0,0.3)',
             }}
           />
           {moveNumber > 0 && (
             <div
-              className={`absolute z-30 text-xs font-bold ${
-                cellValue === 'black' ? 'text-white' : 'text-black'
-              }`}
-              style={{
-                left: col * CELL_GAP - 6,
-                top: row * CELL_GAP - 8,
-                width: 12,
-                height: 12,
-                lineHeight: '12px',
-                textAlign: 'center',
-              }}
+              className={`absolute z-30 text-[10px] font-bold ${value === 'black' ? 'text-white' : 'text-neutral-700'}`}
+              style={{ left: col * CELL_GAP - 6, top: row * CELL_GAP - 8, width: 12, height: 12, lineHeight: '12px', textAlign: 'center' }}
             >
               {moveNumber}
             </div>

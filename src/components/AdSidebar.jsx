@@ -1,12 +1,5 @@
 import { useEffect } from 'react';
 
-/**
- * 좌측 세로 광고 사이드바 (Google AdSense)
- * - 데스크톱(md 이상): 좌측에 160x600 스카이스크래퍼 광고 표시
- * - 모바일: 화면이 좁아 광고 숨김
- *
- * ⚠️ AdSense 대시보드에서 광고 단위 생성 후 data-ad-slot 값을 실제 슬롯 ID로 교체하세요.
- */
 const AdSidebar = () => {
   useEffect(() => {
     try {
@@ -18,10 +11,10 @@ const AdSidebar = () => {
 
   return (
     <aside
-      className="hidden md:flex flex-col items-center justify-start pt-24 pb-4 px-2 w-[160px] shrink-0 sticky top-20 self-start"
+      className="hidden md:flex flex-col items-center justify-start pt-20 pb-4 px-2 w-[160px] shrink-0 sticky top-16 self-start"
       aria-label="광고"
     >
-      <div className="bg-zinc-100 dark:bg-neutral-800 rounded-lg p-2 min-h-[600px] flex items-center justify-center">
+      <div className="bg-neutral-100 dark:bg-neutral-800/50 rounded-xl p-2 min-h-[600px] flex items-center justify-center border border-neutral-200/40 dark:border-neutral-700/40">
         <ins
           className="adsbygoogle"
           style={{ display: 'inline-block', width: '160px', height: '600px' }}
