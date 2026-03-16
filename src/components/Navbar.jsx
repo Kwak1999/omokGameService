@@ -13,158 +13,114 @@ const Navbar = ({darkMode, setDarkMode}) => {
     const { winner, board } = useGameStore();
     const { isMultiplayer, roomId, roomStatus } = useMultiplayerStore();
     
-    // 게임이 진행 중인지 확인
-    // 1. 멀티플레이어 모드이고
-    // 2. 승자가 없고
-    // 3. (보드에 돌이 하나라도 있거나, 공개방 상태가 'playing'일 때)
     const hasStonesOnBoard = board.some(row => row.some(cell => cell !== null));
     const isInPublicRoom = location.pathname.startsWith('/room/');
     const isGameInProgress = isMultiplayer && !winner && (hasStonesOnBoard || roomStatus === 'playing');
+
+    const navLinks = [
+        { to: '/', label: 'Home' },
+        { to: '/rooms', label: '공개방' },
+        { to: '/history', label: '경기 기록' },
+    ];
+
+    const isActive = (path) => location.pathname === path;
     
     return (
-        <nav className='w-screen h-[60px] sm:h-[70px] md:h-[80px] z-10 bg-zinc-200 sticky top-0 drop-shadow-lg dark:bg-neutral-800'>
-        <div className='flex items-center justify-between w-full h-full px-3 sm:px-4 md:px-6 lg:px-10'>
-                <div className='flex items-center'>
-                    <h1 
-                        className='mr-2 sm:mr-4 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-700 dark:text-gray-300'
-                    >
-                        오목
-                    </h1>
+        <nav className='fixed w-full h-14 sm:h-16 z-50 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-700/60'>
+            <div className='flex items-center justify-between w-full h-full px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto'>
+                <div className='flex items-center gap-8'>
+                    <Link to="/" className="flex items-center gap-2 group">
+                        <div className="w-8 h-8 rounded-lg bg-neutral-900 dark:bg-white flex items-center justify-center transition-transform group-hover:scale-105">
+                            <span className="text-white dark:text-neutral-900 text-sm font-bold">五</span>
+                        </div>
+                        <span className="text-lg font-bold text-neutral-800 dark:text-gray-100 hidden sm:block">
+                            Strategia Mok
+                        </span>
+                    </Link>
 
-                    <ul className='hidden md:flex'>
-                        <li className='text-neutral-800 dark:text-gray-300'>
-                            <Link 
-                                to="/" 
-                                className={`hover:text-blue-600 transition ${isGameInProgress ? 'pointer-events-none opacity-50 cursor-not-allowed' : ''}`}
-                                onClick={(e) => isGameInProgress && e.preventDefault()}
-                            >
-                                Home
-                            </Link>
-                        </li>
-                        <li className='text-neutral-800 dark:text-gray-300 ml-4'>
-                            <Link 
-                                to="/rooms" 
-                                className={`hover:text-blue-600 transition ${isGameInProgress ? 'pointer-events-none opacity-50 cursor-not-allowed' : ''}`}
-                                onClick={(e) => isGameInProgress && e.preventDefault()}
-                            >
-                                공개방
-                            </Link>
-                        </li>
-                        <li className='text-neutral-800 dark:text-gray-300 ml-4'>
-                            <Link 
-                                to="/history" 
-                                className={`hover:text-blue-600 transition ${isGameInProgress ? 'pointer-events-none opacity-50 cursor-not-allowed' : ''}`}
-                                onClick={(e) => isGameInProgress && e.preventDefault()}
-                            >
-                                경기 기록
-                            </Link>
-                        </li>
-                        <li className='text-neutral-800 dark:text-gray-300 ml-4'>
+                    <ul className='hidden md:flex items-center gap-1'>
+                        {navLinks.map(({ to, label }) => (
+                            <li key={to} className="p-0">
+                                <Link 
+                                    to={to} 
+                                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                                        isActive(to)
+                                            ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white'
+                                            : 'text-neutral-600 dark:text-gray-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800/50'
+                                    } ${isGameInProgress ? 'pointer-events-none opacity-40' : ''}`}
+                                    onClick={(e) => isGameInProgress && e.preventDefault()}
+                                >
+                                    {label}
+                                </Link>
+                            </li>
+                        ))}
+                        <li className="p-0">
                             <button
                                 onClick={() => setShowRule(true)}
-                                className="border-none hover:text-blue-600 transition cursor-pointer bg-gray-200 dark:bg-neutral-800 text-neutral-800 dark:text-gray-300"
+                                className="px-3 py-2 rounded-lg text-sm font-medium transition-all text-neutral-600 dark:text-gray-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800/50 border-none bg-transparent"
                             >
                                 규칙
                             </button>
                         </li>
                     </ul>
-
                 </div>
 
-                <div className='hidden pr-4 md:flex items-center space-x-4'>
-                    {/*DarkMode */}
-                    <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                            type='checkbox'
-                            className="sr-only peer"
-                            checked={darkMode}
-                            onChange={() => setDarkMode(!darkMode)}/>
-                        {/* toggle style */}
-                        <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2
-                          rounded-full peer dark:bg-gray-700
-                          peer-checked:after:translate-x-full peer-checked:after:border-white
-                          after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                          after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5
-                          after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                <div className='flex items-center gap-3'>
+                    <button
+                        onClick={() => setDarkMode(!darkMode)}
+                        className="relative w-12 h-6 rounded-full bg-neutral-200 dark:bg-neutral-700 border-none transition-colors cursor-pointer p-0"
+                        aria-label="다크 모드 토글"
+                    >
+                        <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all duration-200 flex items-center justify-center text-xs ${
+                            darkMode ? 'left-[26px]' : 'left-0.5'
+                        }`}>
+                            {darkMode ? '🌙' : '☀️'}
                         </div>
-                        <span className="ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">
-                            {darkMode ? 'Dark' : 'Light'}
-                        </span>
-                    </label>
+                    </button>
+
+                    <button
+                        className='md:hidden p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition border-none bg-transparent'
+                        onClick={() => setNav(!nav)}
+                        aria-label="메뉴"
+                    >
+                        {!nav 
+                            ? <FaAlignJustify className='w-4 h-4 text-neutral-700 dark:text-gray-300' /> 
+                            : <FaTimes className='w-4 h-4 text-neutral-700 dark:text-gray-300' />
+                        }
+                    </button>
                 </div>
-
-
-                <div className='flex items-center gap-2 md:hidden mr-0' onClick={() => setNav(!nav)}>
-                    {!nav ? <FaAlignJustify className='w-5 text-neutral-800 dark:text-gray-300' /> : <FaTimes className='w-5 text-neutral-800 dark:text-gray-300' />}
-                    <label className="relative inline-flex cursor-pointer">
-                        <input
-                            type='checkbox'
-                            className="sr-only peer"
-                            checked={darkMode}
-                            onChange={() => setDarkMode(!darkMode)}/>
-                        {/* toggle style */}
-                        <div className="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2
-                          rounded-full peer dark:bg-gray-700
-                          peer-checked:after:translate-x-full peer-checked:after:border-white
-                          after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                          after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5
-                          after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
-                        </div>
-                        <span className="flex ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">
-                        {darkMode ? 'Dark' : 'Light'}
-                    </span>
-                    </label>
-                </div>
-
             </div>
 
+            {/* 모바일 메뉴 */}
+            {nav && (
+                <div className="md:hidden absolute top-14 sm:top-16 left-0 w-full bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-700/60 animate-fade-in">
+                    <div className="px-4 py-2 space-y-1">
+                        {navLinks.map(({ to, label }) => (
+                            <Link
+                                key={to}
+                                to={to}
+                                onClick={() => !isGameInProgress && setNav(false)}
+                                className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                                    isActive(to)
+                                        ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white'
+                                        : 'text-neutral-600 dark:text-gray-400'
+                                } ${isGameInProgress ? 'opacity-40 pointer-events-none' : ''}`}
+                            >
+                                {label}
+                            </Link>
+                        ))}
+                        <button
+                            onClick={() => { setShowRule(true); setNav(false); }}
+                            className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 dark:text-gray-400 border-none bg-transparent hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition"
+                        >
+                            규칙
+                        </button>
+                    </div>
+                </div>
+            )}
 
-            <ul className={!nav ? 'hidden' : 'absolute top-[60px] sm:top-[70px] md:top-[80px] left-0 bg-zinc-200 w-full px-3 sm:px-4 py-2 dark:bg-neutral-800 shadow-lg'}>
-
-                <li className={`w-full border-b-2 border-zinc-300 text-gray-700 dark:text-gray-300 ${isGameInProgress ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <Link 
-                        onClick={() => !isGameInProgress && setNav(false)} 
-                        to="/"
-                        className={isGameInProgress ? 'cursor-not-allowed' : ''}
-                    >
-                        Home
-                    </Link>
-                </li>
-                <li className={`w-full border-b-2 border-zinc-300 text-gray-700 dark:text-gray-300 ${isGameInProgress ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <Link 
-                        onClick={() => !isGameInProgress && setNav(false)} 
-                        to="/rooms"
-                        className={isGameInProgress ? 'cursor-not-allowed' : ''}
-                    >
-                        공개방
-                    </Link>
-                </li>
-                <li className={`w-full border-b-2 border-zinc-300 text-gray-700 dark:text-gray-300 ${isGameInProgress ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <Link 
-                        onClick={() => !isGameInProgress && setNav(false)} 
-                        to="/history"
-                        className={isGameInProgress ? 'cursor-not-allowed' : ''}
-                    >
-                        경기 기록
-                    </Link>
-                </li>
-                <li className={`w-full border-b-2 border-zinc-300 text-gray-700 dark:text-gray-300 ${isGameInProgress ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <button
-                        onClick={() => {
-                            setShowRule(true);
-                            setNav(false);
-                        }}
-                        className="w-full text-left border-none bg-gray-200 dark:bg-neutral-800 text-gray-700 dark:text-gray-300"
-                    >
-                        규칙
-                    </button>
-                </li>
-            </ul>
-
-            {/* 규칙 모달 */}
             <Rule isOpen={showRule} onClose={() => setShowRule(false)} />
         </nav>
-
     );
 };
 

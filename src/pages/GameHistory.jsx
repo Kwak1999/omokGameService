@@ -51,74 +51,78 @@ const GameHistory = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 dark:bg-neutral-700 pt-20 flex items-center justify-center">
-        <div className="text-xl text-gray-600 dark:text-gray-400">로딩 중...</div>
+      <div className="min-h-screen bg-slate-50 dark:bg-neutral-900 pt-20 sm:pt-24 flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-neutral-300 border-t-blue-500 rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-neutral-700 pt-[60px] sm:pt-[70px] md:pt-[80px]">
-      <div className="max-w-4xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8">
-        <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-lg p-3 sm:p-4 md:p-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-700 dark:text-gray-300">
-              경기 기록
-            </h1>
-            <button
-              onClick={() => navigate('/')}
-              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base bg-gray-500 text-white rounded-md hover:bg-gray-600 transition w-full sm:w-auto"
-            >
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-neutral-900 dark:to-neutral-800 pt-20 sm:pt-24 p-4 sm:p-6 md:p-8">
+      <div className="max-w-3xl mx-auto animate-fade-in">
+        <div className="mt-20 card p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-neutral-800 dark:text-gray-100">
+                경기 기록
+              </h1>
+              <p className="text-xs text-neutral-500 dark:text-gray-400 mt-0.5">
+                {history.length}개의 기록
+              </p>
+            </div>
+            <button onClick={() => navigate('/')} className="btn-secondary text-xs sm:text-sm w-full sm:w-auto">
               홈으로
             </button>
           </div>
 
           {history.length === 0 ? (
-            <div className="text-center py-8 sm:py-12">
-              <div className="text-gray-500 dark:text-gray-400 text-sm sm:text-base md:text-lg mb-3 sm:mb-4 px-4">
-                저장된 경기 기록이 없습니다.
+            <div className="text-center py-16">
+              <div className="w-16 h-16 rounded-2xl bg-neutral-100 dark:bg-neutral-700 mx-auto mb-4 flex items-center justify-center">
+                <span className="text-2xl">📋</span>
               </div>
-              <button
-                onClick={() => navigate('/')}
-                className="px-4 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base bg-blue-500 text-white rounded-md hover:bg-blue-600 transition"
-              >
+              <p className="text-sm text-neutral-500 dark:text-gray-400 mb-4">
+                저장된 경기 기록이 없습니다
+              </p>
+              <button onClick={() => navigate('/')} className="btn-primary">
                 게임하러 가기
               </button>
             </div>
           ) : (
-            <div className="space-y-2 sm:space-y-3">
+            <div className="space-y-2">
               {history.map((game) => (
                 <div
                   key={game.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2.5 sm:p-3 md:p-4 bg-gray-50 dark:bg-neutral-700 rounded-lg border border-gray-200 dark:border-neutral-600 hover:bg-gray-100 dark:hover:bg-neutral-600 transition gap-2 sm:gap-3"
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 rounded-xl bg-neutral-50 dark:bg-neutral-700/50 border border-transparent hover:border-neutral-200 dark:hover:border-neutral-600 transition-all duration-200 gap-2 sm:gap-3"
                 >
                   <div className="flex-1 w-full sm:w-auto min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 md:gap-4">
-                      <div className="text-[10px] sm:text-xs md:text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-neutral-400 dark:text-gray-500">
                         {formatGameDate(game.timestamp)}
-                      </div>
-                      <div className="text-[10px] sm:text-xs md:text-sm">
-                        <span className="text-gray-600 dark:text-gray-300">
-                          착수: {game.moves.length}수
-                        </span>
-                      </div>
+                      </span>
+                      <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600"></span>
+                      <span className="text-xs text-neutral-600 dark:text-gray-300">
+                        {game.moves.length}수
+                      </span>
                       {game.winner && (
-                        <div className="text-[10px] sm:text-xs md:text-sm font-semibold whitespace-nowrap">
-                          승자: {game.winner === 'black' ? '⚫ 흑돌' : '⚪ 백돌'}
-                        </div>
+                        <>
+                          <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600"></span>
+                          <span className="text-xs font-medium">
+                            {game.winner === 'black' ? '⚫ 흑 승' : '⚪ 백 승'}
+                          </span>
+                        </>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                  <div className="flex items-center gap-1.5 w-full sm:w-auto">
                     <button
                       onClick={() => handleReplay(game.id)}
-                      className="flex-1 sm:flex-none px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base bg-blue-500 text-white rounded-md hover:bg-blue-600 transition font-semibold"
+                      className="btn-primary flex-1 sm:flex-none text-xs px-3 py-1.5"
                     >
                       복기
                     </button>
                     <button
                       onClick={(e) => handleDelete(game.id, e)}
-                      className="flex-1 sm:flex-none px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base bg-red-500 text-white rounded-md hover:bg-red-600 transition"
+                      className="btn-danger flex-1 sm:flex-none text-xs px-3 py-1.5"
                     >
                       삭제
                     </button>

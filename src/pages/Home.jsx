@@ -14,7 +14,6 @@ const Home = () => {
     const { isMultiplayer, players } = useMultiplayerStore();
 
     useEffect(() => {
-        // 게스트 로그인 상태 확인
         const loggedIn = isGuestLoggedIn();
         setIsLoggedIn(loggedIn);
         
@@ -25,8 +24,6 @@ const Home = () => {
             }
         }
     }, []);
-
-    // 자동 저장은 제거하고 수동 저장 버튼 사용
 
     const handleGuestLogin = () => {
         const id = loginAsGuest();
@@ -43,32 +40,37 @@ const Home = () => {
     };
     
     return (
-        <div className="bg-slate-100 min-h-screen dark:bg-neutral-700 pt-[60px] sm:pt-[70px] md:pt-[80px]">
-            <div className="max-w-4xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8">
-                <div className="text-center mb-6 sm:mb-8">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-700 dark:text-gray-300 mb-3 sm:mb-4">
-                        오목
-                    </h1>
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 pt-20 sm:pt-24">
+            <div className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+                {/* 히어로 섹션 */}
+                <div className="text-center mb-6 sm:mb-8 animate-fade-in">
                     {!isLoggedIn ? (
-                        <div className="flex flex-col items-center gap-3 sm:gap-4">
-                            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-2 px-4">
-                                게임을 시작하려면 게스트 로그인이 필요합니다.
+                        <div className="card p-6 sm:p-10 max-w-md mx-auto">
+                            <div className="w-16 h-16 rounded-2xl bg-neutral-900 dark:bg-white mx-auto mb-5 flex items-center justify-center">
+                                <span className="text-white dark:text-neutral-900 text-2xl font-bold">五</span>
+                            </div>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-neutral-800 dark:text-gray-100 mb-2">
+                                Strategia Mok
+                            </h1>
+                            <p className="text-sm text-neutral-500 dark:text-gray-400 mb-6">
+                                렌주룰이 적용된 실시간 온라인 오목
                             </p>
                             <button
                                 onClick={handleGuestLogin}
-                                className="px-5 sm:px-6 py-2.5 sm:py-3 text-base sm:text-lg bg-green-500 text-white rounded-md hover:bg-green-600 transition font-semibold"
+                                className="btn-success w-full py-3 text-base"
                             >
-                                게스트
+                                게스트로 시작하기
                             </button>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center gap-3 sm:gap-4">
-                            <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-2 px-4 break-all">
-                                게스트 ID: <span className="font-mono">{guestId}</span>
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                            <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800">
+                                <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                <span className="text-xs text-neutral-500 dark:text-gray-400 font-mono">{guestId?.substring(0, 12)}...</span>
                             </div>
                             <button
                                 onClick={handleGoToRooms}
-                                className="px-5 sm:px-6 py-2.5 sm:py-3 text-base sm:text-lg bg-blue-500 text-white rounded-md hover:bg-blue-600 transition font-semibold"
+                                className="btn-primary px-6 py-2.5"
                             >
                                 공개방 입장
                             </button>
